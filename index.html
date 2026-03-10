@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trading Risk Monitor</title>
+
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:#111827;
+color:white;
+text-align:center;
+padding-top:40px;
+}
+
+.box{
+background:#1f2937;
+width:320px;
+margin:auto;
+padding:20px;
+border-radius:10px;
+}
+
+input{
+width:90%;
+padding:10px;
+margin:10px;
+font-size:16px;
+border-radius:5px;
+border:none;
+}
+
+button{
+padding:10px 20px;
+background:#22c55e;
+border:none;
+color:white;
+font-size:16px;
+cursor:pointer;
+border-radius:5px;
+}
+
+#status{
+margin-top:20px;
+font-size:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Daily Trading Risk Monitor</h2>
+
+<div class="box">
+
+<label>Today's P&L</label>
+<input type="number" id="pnl" placeholder="Enter P&L">
+
+<label>Daily Stop Loss</label>
+<input type="number" id="sl" placeholder="Loss limit">
+
+<label>Daily Target</label>
+<input type="number" id="tp" placeholder="Target">
+
+<button onclick="checkTrade()">CHECK</button>
+
+<h3 id="status"></h3>
+
+</div>
+
+<audio id="beep">
+<source src="https://www.soundjay.com/buttons/beep-07.mp3">
+</audio>
+
+<script>
+
+emailjs.init("YOUR_PUBLIC_KEY")
+
+let beepInterval
+let popupInterval
+
+function sendEmail(pnl){
+
+var params={
+
+pnl:pnl
+
+}
+
+emailjs.send("YOUR_SERVICE_ID","YOUR_TEMPLATE_ID",params)
+
+}
+
+function sendNotification(message){
+
+if(Notification.permission==="granted"){
+
+new Notification(message)
+
+}
+
+}
+
+if(Notification.permission!=="granted"){
+
+Notification.requestPermission()
+
+}
+
+function checkTrade(){
+
+let pnl=Number(document.getElementById("pnl").value)
+let sl=Number(document.getElementById("sl").value)
+let tp=Number(document.getElementById("tp").value)
+
+if(pnl<=sl){
+
+document.getElementById("status").innerHTML="❌ LOSS LIMIT CROSSED"
+
+alert("LOSS LIMIT CROSSED! STOP TRADING")
+
+document.getElementById("beep").play()
+
+sendNotification("Stop Loss Hit!")
+
+sendEmail(pnl)
+
+beepInterval=setInterval(function(){
+
+document.getElementById("beep").play()
+
+},120000)
+
+popupInterval=setInterval(function(){
+
+alert("LOSS LIMIT CROSSED! STOP TRADING")
+
+},300000)
+
+}
+
+else if(pnl>=tp){
+
+document.getElementById("status").innerHTML="🎯 TARGET ACHIEVED"
+
+sendNotification("Target Achieved!")
+
+clearInterval(beepInterval)
+clearInterval(popupInterval)
+
+}
+
+else{
+
+document.getElementById("status").innerHTML="✅ TRADING ALLOWED"
+
+clearInterval(beepInterval)
+clearInterval(popupInterval)
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
